@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Tic Tac Toe PRO</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<style>
+:root {
+  --bg: #f2f2f2;
+  --text: #222;
+  --cell: #ffffff;
+  --accent: #4CAF50;
+}
+
+body.dark {
+  --bg: #121212;
+  --text: #ffffff;
+  --cell: #1e1e1e;
+  --accent: #ffcc00;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  text-align: center;
+  transition: 0.3s;
+  min-height: 100vh;
+}
+
+h1 {
+  margin-top: 15px;
+}
+
+.top {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  max-width: 320px;
+  margin: 0 auto;
+}
+
+button, select {
+  padding: 8px 15px;
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+  background: var(--accent);
+  color: black;
+  font-weight: bold;
+  font-size: 1rem;
+}
+
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+}
+
+.board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  max-width: 300px;
+  margin: 20px auto;
+  border-radius: 15px;
+  /* Embedded flower background with some brightness and saturation for soft effect */
+  background: url('data:image/png;base64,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') center center/cover no-repeat;
+  filter: brightness(0.9) saturate(1.2);
+}
+
+.cell {
+  height: 90px;
+  font-size: 2.5rem;
+  background: var(--cell);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 12px;
+  transition: transform 0.2s;
+}
+
+.cell.winner {
+  background: #ffeb3b;
+  transform: scale(1.2);
+}
+
+#status {
+  font-size: 1.2rem;
+  margin-top: 10px;
+}
+
+.score {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin-top: 10px;
+}
+
+@media (max-width: 400px) {
+  .cell {
+    height: 70px;
+    font-size: 2rem;
+  }
+}
+
+/* Simple confetti animation */
+.confetti {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: red;
+  top: -10px;
+  animation: fall 1s linear forwards;
+  pointer-events: none;
+  z-index: 1000;
+}
+
+@keyframes fall {
+  100% {
+    transform: translateY(300px) rotate(360deg);
+    opacity: 0;
+  }
+}
+</style>
+</head>
+
+<body>
+<h1>❌⭕ Tic Tac Toe PRO</h1>
+
+<div class="top">
+  <button onclick="toggleMode()">🌙 / ☀️</button>
+  <button onclick="resetGame()">Restart</button>
+  <select id="gameMode" onchange="resetGame()" title="Select Game Mode">
+    <option value="computer">Vs Computer</option>
+    <option value="friend">2 Player</option>
+  </select>
+</div>
+
+<div class="score">
+  <div>Player ❌: <span id="pScore">0</span></div>
+  <div>Player ⭕: <span id="cScore">0</span></div>
+  <div>Draw: <span id="dScore">0</span></div>
+</div>
+
+<div class="board">
+  <div class="cell" onclick="playerMove(0)"></div>
+  <div class="cell" onclick="playerMove(1)"></div>
+  <div class="cell" onclick="playerMove(2)"></div>
+  <div class="cell" onclick="playerMove(3)"></div>
+  <div class="cell" onclick="playerMove(4)"></div>
+  <div class="cell" onclick="playerMove(5)"></div>
+  <div class="cell" onclick="playerMove(6)"></div>
+  <div class="cell" onclick="playerMove(7)"></div>
+  <div class="cell" onclick="playerMove(8)"></div>
+</div>
+
+<div id="status">Your Turn (❌)</div>
+
+<script>
+let board = ["", "", "", "", "", "", "", "", ""];
+let gameActive = true;
+let currentPlayer = "X";
+
+let pScore = 0,
+  cScore = 0,
+  dScore = 0;
+const cells = document.querySelectorAll(".cell");
+
+const win = [
+  [0, 1, 2],
+  [3, 4, 5],
+  [6, 7, 8],
+  [0, 3, 6],
+  [1, 4, 7],
+  [2, 5, 8],
+  [0, 4, 8],
+  [2, 4, 6],
+];
+
+function playerMove(i) {
+  if (!gameActive || board[i] != "") return;
+
+  const mode = document.getElementById("gameMode").value;
+
+  makeMove(i, currentPlayer);
+
+  if (checkEnd(currentPlayer)) return;
+
+  if (mode === "computer" && currentPlayer === "X") {
+    setTimeout(() => computerMove(), 300);
+  } else {
+    currentPlayer = currentPlayer === "X" ? "O" : "X";
+    document.getElementById("status").innerText = `Turn: ${
+      currentPlayer === "X" ? "❌" : "⭕"
+    }`;
+  }
+}
+
+function computerMove() {
+  let best = bestMove();
+  makeMove(best, "O");
+  checkEnd("O");
+}
+
+function makeMove(i, p) {
+  board[i] = p;
+  cells[i].innerText = p;
+}
+
+function checkEnd(p) {
+  let winningLine = win.find((w) => w.every((i) => board[i] == p));
+  if (winningLine) {
+    winningLine.forEach((i) => cells[i].classList.add("winner"));
+    document.getElementById("status").innerText =
+      p == "X" ? "🎉 Player ❌ Wins!" : "🎉 Player ⭕ Wins!";
+    celebrate();
+    gameActive = false;
+    p == "X" ? pScore++ : cScore++;
+    updateScore();
+    return true;
+  }
+
+  if (!board.includes("")) {
+    document.getElementById("status").innerText = "😐 Draw!";
+    dScore++;
+    updateScore();
+    gameActive = false;
+    return true;
+  }
+
+  return false;
+}
+
+/* MINIMAX AI for computer */
+function bestMove() {
+  let bestScore = -Infinity,
+    move;
+  board.forEach((v, i) => {
+    if (v == "") {
+      board[i] = "O";
+      let score = minimax(board, 0, false);
+      board[i] = "";
+      if (score > bestScore) {
+        bestScore = score;
+        move = i;
+      }
+    }
+  });
+  return move;
+}
+
+function minimax(b, depth, isMax) {
+  if (win.some((w) => w.every((i) => b[i] == "O"))) return 10 - depth;
+  if (win.some((w) => w.every((i) => b[i] == "X"))) return depth - 10;
+  if (!b.includes("")) return 0;
+
+  if (isMax) {
+    let best = -Infinity;
+    b.forEach((v, i) => {
+      if (v == "") {
+        b[i] = "O";
+        best = Math.max(best, minimax(b, depth + 1, false));
+        b[i] = "";
+      }
+    });
+    return best;
+  } else {
+    let best = Infinity;
+    b.forEach((v, i) => {
+      if (v == "") {
+        b[i] = "X";
+        best = Math.min(best, minimax(b, depth + 1, true));
+        b[i] = "";
+      }
+    });
+    return best;
+  }
+}
+
+function resetGame() {
+  board = ["", "", "", "", "", "", "", "", ""];
+  gameActive = true;
+  currentPlayer = "X";
+  cells.forEach((c) => {
+    c.innerText = "";
+    c.classList.remove("winner");
+  });
+  document.getElementById("status").innerText = "Your Turn (❌)";
+}
+
+function updateScore() {
+  document.getElementById("pScore").innerText = pScore;
+  document.getElementById("cScore").innerText = cScore;
+  document.getElementById("dScore").innerText = dScore;
+}
+
+function toggleMode() {
+  document.body.classList.toggle("dark");
+}
+
+/* Simple confetti effect */
+function celebrate() {
+  for (let i = 0; i < 50; i++) {
+    let conf = document.createElement("div");
+    conf.classList.add("confetti");
+    conf.style.left = Math.random() * window.innerWidth + "px";
+    conf.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 50%)`;
+    conf.style.animationDuration = Math.random() * 1 + 0.5 + "s";
+    document.body.appendChild(conf);
+    setTimeout(() => conf.remove(), 1500);
+  }
+}
+</script>
+</body>
+</html>
